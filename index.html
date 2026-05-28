@@ -3,165 +3,84 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PDF 工具箱 — 免费在线文件转换</title>
-<!-- CDN Libraries -->
+<title>PDF 工具箱 — 免费本地文件转换</title>
+<!-- All processing happens locally in your browser -->
 <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="https://unpkg.com/docx@8.2.3/build/index.js"></script>
+<script src="https://unpkg.com/heic2any@0.0.4/dist/heic2any.min.js"></script>
 <style>
-/* ── Reset ── */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
-
-/* ── Apple HIG Tokens ── */
+html{-webkit-font-smoothing:antialiased}
 :root{
-  --sf:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+  --sf:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Helvetica Neue",sans-serif;
   --red:#ff3b30;--orange:#ff9500;--green:#34c759;--blue:#007aff;
   --indigo:#5856d6;--purple:#af52de;--pink:#ff2d55;--teal:#30b0c7;
   --g1:#1c1c1e;--g2:#3a3a3c;--g3:#636366;--g4:#8e8e93;--g5:#c7c7cc;
   --bg:#f2f2f7;--surface:#fff;--sep:rgba(60,60,67,.15);--sep-o:#c6c6c8;
   --fill:rgba(120,120,128,.12);--fill2:rgba(120,120,128,.08);
-  --r-xl:22px;--r-lg:16px;--r-md:12px;--r-sm:10px;--r-xs:8px;
 }
-
 body{font-family:var(--sf);background:var(--bg);color:var(--g1);min-height:100vh}
 
-/* ══ HEADER ══ */
+/* ── Header ── */
 header{
   position:sticky;top:0;z-index:200;
-  background:rgba(242,242,247,.85);
+  background:rgba(242,242,247,.88);
   backdrop-filter:saturate(180%) blur(20px);
   -webkit-backdrop-filter:saturate(180%) blur(20px);
   border-bottom:.5px solid var(--sep);
 }
-.nav{
-  max-width:1100px;margin:0 auto;padding:0 24px;
-  height:52px;display:flex;align-items:center;gap:16px;
-}
+.nav{max-width:1100px;margin:0 auto;padding:0 24px;height:52px;display:flex;align-items:center;gap:16px}
 .logo{display:flex;align-items:center;gap:9px;text-decoration:none}
-.logo-mark{
-  width:30px;height:30px;background:var(--red);border-radius:8px;
-  display:grid;place-items:center;color:#fff;font-size:16px;font-weight:700;
-}
+.logo-mark{width:30px;height:30px;background:var(--red);border-radius:8px;display:grid;place-items:center;color:#fff;font-size:16px;font-weight:700}
 .logo-name{font-size:17px;font-weight:600;color:var(--g1);letter-spacing:-.3px}
 .nav-right{display:flex;align-items:center;gap:4px;margin-left:auto}
-.nav-right a{
-  padding:5px 11px;border-radius:8px;font-size:14px;font-weight:500;
-  color:var(--g3);text-decoration:none;transition:background .15s,color .15s;
-}
+.nav-right a{padding:5px 11px;border-radius:8px;font-size:14px;font-weight:500;color:var(--g3);text-decoration:none;transition:background .15s}
 .nav-right a:hover{background:var(--fill);color:var(--g1)}
-.free-badge{
-  margin-left:6px;padding:4px 11px;
-  background:rgba(52,199,89,.13);color:#248a3d;
-  border-radius:20px;font-size:12px;font-weight:600;
-}
+.badge{margin-left:6px;padding:4px 11px;background:rgba(52,199,89,.13);color:#248a3d;border-radius:20px;font-size:12px;font-weight:600}
 
-/* ══ HERO ══ */
-.hero{text-align:center;padding:72px 24px 56px}
-.hero-pill{
-  display:inline-flex;align-items:center;gap:5px;
-  background:rgba(0,122,255,.1);color:var(--blue);
-  font-size:13px;font-weight:600;padding:5px 14px;border-radius:20px;margin-bottom:20px;
-}
-.hero h1{
-  font-size:clamp(28px,5vw,52px);font-weight:700;
-  letter-spacing:-1.5px;line-height:1.1;margin-bottom:16px;
-}
-.hero h1 em{
-  font-style:normal;
-  background:linear-gradient(135deg,var(--red),var(--pink),var(--purple));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-}
-.hero-sub{
-  font-size:17px;color:var(--g3);max-width:500px;
-  margin:0 auto 36px;line-height:1.6;
-}
+/* ── Hero ── */
+.hero{text-align:center;padding:64px 24px 48px}
+.hero-pill{display:inline-flex;align-items:center;gap:5px;background:rgba(0,122,255,.1);color:var(--blue);font-size:13px;font-weight:600;padding:5px 14px;border-radius:20px;margin-bottom:18px}
+.hero h1{font-size:clamp(28px,5vw,50px);font-weight:700;letter-spacing:-1.5px;line-height:1.1;margin-bottom:14px}
+.hero h1 em{font-style:normal;background:linear-gradient(135deg,var(--red),var(--pink),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:16px;color:var(--g3);max-width:480px;margin:0 auto 32px;line-height:1.6}
 .chips{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
-.chip{
-  display:flex;align-items:center;gap:6px;padding:8px 15px;
-  background:var(--surface);border-radius:20px;
-  font-size:13px;font-weight:500;color:var(--g2);
-  box-shadow:0 1px 3px rgba(0,0,0,.07),0 0 0 .5px rgba(0,0,0,.05);
-}
+.chip{display:flex;align-items:center;gap:6px;padding:7px 14px;background:var(--surface);border-radius:20px;font-size:13px;font-weight:500;color:var(--g2);box-shadow:0 1px 3px rgba(0,0,0,.07),0 0 0 .5px rgba(0,0,0,.05)}
 
-/* ══ MAIN ══ */
+/* ── Main ── */
 main{max-width:1100px;margin:0 auto;padding:0 24px 80px}
 
-/* Search */
-.search-row{position:relative;max-width:440px;margin:0 auto 32px}
-.search-row svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--g4);pointer-events:none}
-.search-input{
-  width:100%;height:44px;padding:0 14px 0 40px;
-  background:var(--surface);border:none;border-radius:var(--r-md);
-  font-size:15px;font-family:var(--sf);color:var(--g1);
-  outline:none;
-  box-shadow:0 1px 4px rgba(0,0,0,.08),0 0 0 .5px rgba(0,0,0,.06);
-  transition:box-shadow .2s;
-}
+.search-row{position:relative;max-width:420px;margin:0 auto 28px}
+.search-row svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--g4);pointer-events:none}
+.search-input{width:100%;height:42px;padding:0 14px 0 38px;background:var(--surface);border:none;border-radius:12px;font-size:15px;font-family:var(--sf);color:var(--g1);outline:none;box-shadow:0 1px 4px rgba(0,0,0,.08),0 0 0 .5px rgba(0,0,0,.06);transition:box-shadow .2s}
 .search-input:focus{box-shadow:0 0 0 3px rgba(0,122,255,.22),0 1px 4px rgba(0,0,0,.08)}
 .search-input::placeholder{color:var(--g4)}
 
-/* Segmented control */
-.seg-row{display:flex;justify-content:center;margin-bottom:32px;overflow-x:auto;padding-bottom:2px}
-.seg{
-  display:inline-flex;background:var(--surface);border-radius:var(--r-md);
-  padding:3px;gap:2px;
-  box-shadow:0 1px 3px rgba(0,0,0,.08),0 0 0 .5px rgba(0,0,0,.06);
-}
-.seg button{
-  padding:6px 13px;border:none;border-radius:9px;background:none;
-  font-size:13px;font-weight:500;color:var(--g3);cursor:pointer;
-  font-family:var(--sf);white-space:nowrap;transition:all .15s;
-}
-.seg button.on{
-  background:var(--surface);color:var(--g1);font-weight:600;
-  box-shadow:0 1px 4px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.07);
-}
+.seg-row{display:flex;justify-content:center;margin-bottom:28px;overflow-x:auto;padding-bottom:2px}
+.seg{display:inline-flex;background:var(--surface);border-radius:12px;padding:3px;gap:2px;box-shadow:0 1px 3px rgba(0,0,0,.08),0 0 0 .5px rgba(0,0,0,.06)}
+.seg button{padding:6px 13px;border:none;border-radius:9px;background:none;font-size:13px;font-weight:500;color:var(--g3);cursor:pointer;font-family:var(--sf);white-space:nowrap;transition:all .15s}
+.seg button.on{background:var(--surface);color:var(--g1);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.07)}
 
-/* Section */
-.section{margin-bottom:40px}
-.section-label{
-  font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;
-  color:var(--g4);margin-bottom:12px;padding-left:2px;
-}
+.section{margin-bottom:36px}
+.section-label{font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--g4);margin-bottom:12px;padding-left:2px}
 
-/* Tool grid */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.card{
-  background:var(--surface);border-radius:var(--r-lg);padding:20px 14px 16px;
-  display:flex;flex-direction:column;align-items:center;gap:9px;
-  cursor:pointer;border:1.5px solid transparent;
-  box-shadow:0 1px 3px rgba(0,0,0,.07),0 0 0 .5px rgba(0,0,0,.05);
-  transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s,border-color .18s;
-  position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;
-}
-.card:hover{
-  transform:translateY(-2px) scale(1.01);
-  box-shadow:0 8px 24px rgba(0,0,0,.11),0 0 0 .5px rgba(0,0,0,.05);
-  border-color:var(--accent,rgba(0,122,255,.25));
-}
-.card:active{transform:scale(.97);box-shadow:0 1px 3px rgba(0,0,0,.07)}
-
-/* Local badge */
-.card.local::after{
-  content:'本地';position:absolute;top:8px;right:8px;
-  font-size:9px;font-weight:700;letter-spacing:.3px;
-  background:rgba(52,199,89,.15);color:#1e7e34;padding:2px 5px;border-radius:4px;
-}
-
-.card-ico{
-  width:52px;height:52px;border-radius:14px;
-  display:grid;place-items:center;font-size:24px;
-  background:var(--icon-bg,var(--fill2));
-  transition:transform .2s cubic-bezier(.34,1.56,.64,1);
-}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.card{background:var(--surface);border-radius:16px;padding:18px 12px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;border:1.5px solid transparent;box-shadow:0 1px 3px rgba(0,0,0,.07),0 0 0 .5px rgba(0,0,0,.05);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s,border-color .18s;position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.card:hover{transform:translateY(-2px) scale(1.01);box-shadow:0 8px 24px rgba(0,0,0,.11);border-color:var(--accent,rgba(0,122,255,.25))}
+.card:active{transform:scale(.97)}
+.card-ico{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--icon-bg,var(--fill2));transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
 .card:hover .card-ico{transform:scale(1.1)}
 .card-name{font-size:13px;font-weight:600;color:var(--g1);text-align:center;line-height:1.3}
-.card-tag {font-size:11px;color:var(--g4);text-align:center}
+.card-tag{font-size:11px;color:var(--g4);text-align:center}
 .card.hidden{display:none}
 
-/* Color themes */
+/* color themes */
 .cr{--accent:var(--red);--icon-bg:rgba(255,59,48,.1)}
 .co{--accent:var(--orange);--icon-bg:rgba(255,149,0,.1)}
 .cg{--accent:var(--green);--icon-bg:rgba(52,199,89,.1)}
@@ -171,184 +90,106 @@ main{max-width:1100px;margin:0 auto;padding:0 24px 80px}
 .ck{--accent:var(--pink);--icon-bg:rgba(255,45,85,.1)}
 .ct{--accent:var(--teal);--icon-bg:rgba(48,176,199,.1)}
 
-/* ══ WHY ══ */
-.why{
-  background:var(--g1);border-radius:24px;
-  padding:52px 40px;margin-bottom:44px;color:#fff;
-}
-.why h2{text-align:center;font-size:26px;font-weight:700;letter-spacing:-.5px;margin-bottom:36px}
-.why-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:16px}
-.why-card{
-  background:rgba(255,255,255,.07);border-radius:var(--r-lg);
-  border:.5px solid rgba(255,255,255,.09);padding:22px 16px;text-align:center;
-}
-.why-icon{font-size:30px;margin-bottom:8px}
-.why-title{font-size:14px;font-weight:600;margin-bottom:5px}
+/* ── Why ── */
+.why{background:var(--g1);border-radius:24px;padding:48px 36px;margin-bottom:36px;color:#fff}
+.why h2{text-align:center;font-size:24px;font-weight:700;letter-spacing:-.5px;margin-bottom:32px}
+.why-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px}
+.why-card{background:rgba(255,255,255,.07);border-radius:16px;border:.5px solid rgba(255,255,255,.09);padding:20px 14px;text-align:center}
+.why-ico{font-size:28px;margin-bottom:8px}
+.why-title{font-size:14px;font-weight:600;margin-bottom:4px}
 .why-desc{font-size:12px;color:rgba(255,255,255,.5);line-height:1.5}
 
-/* ══ FOOTER ══ */
-footer{
-  text-align:center;padding:28px 20px;
-  border-top:.5px solid var(--sep-o);color:var(--g4);font-size:12px;
-  background:var(--bg);
-}
-footer a{color:var(--g4);text-decoration:none;transition:color .15s}
+footer{text-align:center;padding:24px 20px;border-top:.5px solid var(--sep-o);color:var(--g4);font-size:12px}
+footer a{color:var(--g4);text-decoration:none}
 footer a:hover{color:var(--blue)}
-.footer-links{display:flex;justify-content:center;gap:20px;margin-top:8px}
+.footer-links{display:flex;justify-content:center;gap:20px;margin-top:6px}
 
-/* ══ OVERLAY / SHEET ══ */
-.overlay{
-  position:fixed;inset:0;background:rgba(0,0,0,.45);
-  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-  z-index:500;display:flex;align-items:flex-end;justify-content:center;
-  opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;
-}
+/* ── Sheet Modal ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:500;display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
 .overlay.show{opacity:1;visibility:visible}
-
-.sheet{
-  background:var(--surface);width:100%;max-width:520px;
-  border-radius:24px 24px 0 0;padding:12px 0 0;
-  transform:translateY(100%);
-  transition:transform .35s cubic-bezier(.32,1.14,.5,1);
-  max-height:92vh;display:flex;flex-direction:column;overflow:hidden;
-}
-@media(min-width:600px){
-  .overlay{align-items:center;padding:24px}
-  .sheet{border-radius:24px;max-height:86vh;transform:scale(.93) translateY(24px)}
-}
+.sheet{background:var(--surface);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:12px 0 0;transform:translateY(100%);transition:transform .35s cubic-bezier(.32,1.14,.5,1);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:600px){.overlay{align-items:center;padding:24px}.sheet{border-radius:24px;max-height:86vh;transform:scale(.93) translateY(24px)}}
 .overlay.show .sheet{transform:none}
-
 .handle{width:36px;height:4px;border-radius:2px;background:var(--g5);margin:0 auto 14px;flex-shrink:0}
 @media(min-width:600px){.handle{display:none}}
-
-.sheet-head{
-  display:flex;align-items:center;gap:12px;padding:0 20px 16px;
-  border-bottom:.5px solid var(--sep);flex-shrink:0;
-}
-.s-ico{
-  width:44px;height:44px;border-radius:12px;
-  display:grid;place-items:center;font-size:22px;background:var(--fill2);flex-shrink:0;
-}
-.s-title{font-size:17px;font-weight:600;letter-spacing:-.2px}
-.s-sub  {font-size:13px;color:var(--g4);margin-top:1px}
-.s-close{
-  margin-left:auto;width:30px;height:30px;border:none;
-  border-radius:50%;background:var(--fill);color:var(--g3);
-  cursor:pointer;font-size:13px;display:grid;place-items:center;
-  transition:background .15s;flex-shrink:0;
-}
-.s-close:hover{filter:brightness(.85)}
-
-.sheet-body{padding:20px;overflow-y:auto;flex:1}
+.shead{display:flex;align-items:center;gap:12px;padding:0 20px 14px;border-bottom:.5px solid var(--sep);flex-shrink:0}
+.sico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--fill2);flex-shrink:0}
+.stitle{font-size:17px;font-weight:600;letter-spacing:-.2px}
+.ssub{font-size:13px;color:var(--g4);margin-top:1px}
+.sclose{margin-left:auto;width:30px;height:30px;border:none;border-radius:50%;background:var(--fill);color:var(--g3);cursor:pointer;font-size:13px;display:grid;place-items:center;flex-shrink:0;transition:filter .15s}
+.sclose:hover{filter:brightness(.85)}
+.sbody{padding:20px;overflow-y:auto;flex:1}
 
 /* Drop zone */
-.dz{
-  border:1.5px dashed var(--sep-o);border-radius:var(--r-lg);
-  padding:36px 20px;text-align:center;cursor:pointer;
-  background:var(--fill2);transition:border-color .2s,background .2s;
-}
+.dz{border:1.5px dashed var(--sep-o);border-radius:16px;padding:32px 20px;text-align:center;cursor:pointer;background:var(--fill2);transition:border-color .2s,background .2s}
 .dz:hover,.dz.drag{border-color:var(--blue);background:rgba(0,122,255,.04)}
-.dz-ico {font-size:34px;margin-bottom:10px}
+.dz-ico{font-size:32px;margin-bottom:10px}
 .dz-text{font-size:15px;font-weight:600;margin-bottom:4px}
 .dz-hint{font-size:13px;color:var(--g4);margin-bottom:14px}
 
-/* Buttons */
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  padding:10px 20px;border:none;border-radius:var(--r-sm);
-  font-size:15px;font-weight:600;font-family:var(--sf);cursor:pointer;
-  transition:filter .15s,transform .1s;
-}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;border:none;border-radius:10px;font-size:15px;font-weight:600;font-family:var(--sf);cursor:pointer;transition:filter .15s,transform .1s}
 .btn:active{transform:scale(.97)}
 .btn:hover{filter:brightness(1.08)}
-.btn-blue {background:var(--blue);color:#fff}
+.btn-blue{background:var(--blue);color:#fff}
 .btn-green{background:var(--green);color:#fff}
-.btn-ghost{background:var(--bg);color:var(--g3);font-size:13px;padding:8px 14px}
-.btn-full {width:100%;margin-top:12px;border-radius:var(--r-md);padding:13px 20px}
+.btn-gray{background:var(--bg);color:var(--g3);font-size:13px;padding:8px 14px}
+.btn-full{width:100%;margin-top:10px;border-radius:12px;padding:13px 20px}
 
-/* Options */
-.opts{display:none;margin-top:16px}
+.opts{display:none;margin-top:14px}
 .opts.on{display:block}
 .opt-label{font-size:13px;font-weight:600;color:var(--g2);margin-bottom:6px;display:flex;align-items:center;gap:6px}
-.opt-hint {font-size:11px;color:var(--g4);margin-top:4px}
-.opt-row  {margin-bottom:14px}
-
-input[type=range]{
-  width:100%;height:6px;border-radius:3px;
-  background:var(--fill);accent-color:var(--blue);cursor:pointer;
-}
-.text-input{
-  width:100%;height:40px;padding:0 12px;
-  background:var(--bg);border:.5px solid var(--sep-o);
-  border-radius:var(--r-sm);font-size:14px;font-family:var(--sf);
-  color:var(--g1);outline:none;transition:border-color .2s;
-}
+.opt-hint{font-size:11px;color:var(--g4);margin-top:4px}
+.opt-row{margin-bottom:12px}
+input[type=range]{width:100%;height:6px;border-radius:3px;background:var(--fill);accent-color:var(--blue);cursor:pointer}
+.text-input{width:100%;height:40px;padding:0 12px;background:var(--bg);border:.5px solid var(--sep-o);border-radius:10px;font-size:14px;font-family:var(--sf);color:var(--g1);outline:none;transition:border-color .2s}
 .text-input:focus{border-color:var(--blue)}
+.seg-mini{display:flex;background:var(--bg);border-radius:10px;padding:3px;gap:2px}
+.seg-mini button{flex:1;padding:7px 10px;border:none;border-radius:7px;background:none;font-size:13px;font-weight:500;color:var(--g3);cursor:pointer;font-family:var(--sf);transition:all .15s}
+.seg-mini button.on{background:var(--surface);color:var(--g1);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.1)}
 
-.seg-mini{display:flex;background:var(--bg);border-radius:var(--r-sm);padding:3px;gap:2px}
-.seg-mini button{
-  flex:1;padding:7px 10px;border:none;border-radius:7px;background:none;
-  font-size:13px;font-weight:500;color:var(--g3);cursor:pointer;font-family:var(--sf);
-  transition:all .15s;
-}
-.seg-mini button.on{
-  background:var(--surface);color:var(--g1);font-weight:600;
-  box-shadow:0 1px 3px rgba(0,0,0,.1);
-}
-
-/* File list */
 .flist{display:none;margin-top:12px}
 .flist.on{display:block}
-.fitem{
-  display:flex;align-items:center;gap:10px;padding:10px 12px;
-  background:var(--bg);border-radius:var(--r-sm);margin-bottom:6px;font-size:13px;
-}
-.fi-ico {font-size:19px;flex-shrink:0}
+.fitem{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border-radius:10px;margin-bottom:6px;font-size:13px}
+.fi-ico{font-size:19px;flex-shrink:0}
 .fi-name{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fi-size{color:var(--g4);font-size:11px;flex-shrink:0}
-.fi-del {
-  width:22px;height:22px;border:none;background:none;cursor:pointer;
-  color:var(--g4);border-radius:5px;font-size:12px;
-  display:grid;place-items:center;transition:all .15s;
-}
+.fi-del{width:22px;height:22px;border:none;background:none;cursor:pointer;color:var(--g4);border-radius:5px;font-size:12px;display:grid;place-items:center;transition:all .15s}
 .fi-del:hover{background:var(--fill);color:var(--red)}
 
-/* Progress */
 .prog{display:none;margin-top:14px}
 .prog.on{display:block}
 .prog-head{display:flex;justify-content:space-between;font-size:13px;font-weight:500;color:var(--g2);margin-bottom:8px}
 .prog-track{height:6px;background:var(--fill);border-radius:3px;overflow:hidden}
-.prog-bar  {height:100%;background:var(--blue);border-radius:3px;transition:width .3s;width:0}
+.prog-bar{height:100%;background:var(--blue);border-radius:3px;transition:width .25s;width:0}
 
-/* Result */
-.result{display:none;text-align:center;padding:20px 0 4px}
+.result{display:none;text-align:center;padding:18px 0 4px}
 .result.on{display:block}
-.result-ico  {font-size:48px;margin-bottom:8px}
+.result-ico{font-size:46px;margin-bottom:8px}
 .result-title{font-size:17px;font-weight:600;margin-bottom:4px}
-.result-note {font-size:13px;color:var(--g4);margin-bottom:16px;line-height:1.5}
+.result-note{font-size:13px;color:var(--g4);margin-bottom:14px;line-height:1.5}
 
-/* Error */
-.err{display:none;background:rgba(255,59,48,.08);border-radius:var(--r-md);padding:14px;margin-top:14px}
+.err{display:none;background:rgba(255,59,48,.08);border-radius:12px;padding:14px;margin-top:14px}
 .err.on{display:block}
-.err-txt{font-size:14px;color:var(--red);font-weight:500}
+.err-txt{font-size:14px;color:var(--red);font-weight:500;line-height:1.5}
 
-/* Redirect body */
-.redir-body{padding:28px 20px;text-align:center}
-.redir-ico  {font-size:48px;margin-bottom:12px}
-.redir-title{font-size:17px;font-weight:600;margin-bottom:8px}
-.redir-desc {font-size:14px;color:var(--g3);line-height:1.6;margin-bottom:24px}
+/* loading overlay */
+.lib-loading{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:14px}
+.lib-loading.hide{display:none}
+.spin{width:36px;height:36px;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lib-note{font-size:14px;opacity:.8}
 
-/* Mobile */
-@media(max-width:600px){
-  .grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
-  .hide-sm{display:none}
-  .why{padding:36px 20px}
-}
+@media(max-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}.hide-sm{display:none}.why{padding:32px 18px}}
 </style>
 </head>
 <body>
 
-<!-- ══ HEADER ══ -->
+<!-- Library loading indicator -->
+<div class="lib-loading hide" id="libLoading">
+  <div class="spin"></div>
+  <div class="lib-note" id="libNote">正在加载转换库…</div>
+</div>
+
 <header>
   <div class="nav">
     <a class="logo" href="#">
@@ -357,182 +198,125 @@ input[type=range]{
     </a>
     <div class="nav-right">
       <a href="#" class="hide-sm">工具</a>
-      <a href="#" class="hide-sm">帮助</a>
-      <span class="free-badge">✦ 完全免费</span>
+      <span class="badge">🖥️ 全本地处理</span>
     </div>
   </div>
 </header>
 
-<!-- ══ HERO ══ -->
 <div class="hero">
-  <div class="hero-pill">✦ 无需登录 &nbsp;·&nbsp; 文件不离开设备 &nbsp;·&nbsp; 完全免费</div>
-  <h1>文件转换，<br><em>从未如此简单</em></h1>
-  <p class="hero-sub">
-    核心功能在<strong>浏览器本地</strong>完成，无需上传服务器。支持 PDF、图片、视频、音频、电子书等 40+ 种格式。
-  </p>
+  <div class="hero-pill">✦ 无需登录 · 文件不离开设备 · 完全免费</div>
+  <h1>文件转换，<em>全程本地</em></h1>
+  <p class="hero-sub">所有转换在浏览器本地完成，文件<strong>不上传任何服务器</strong>。支持 PDF、Word、Excel、PPT、图片等常用格式。</p>
   <div class="chips">
-    <div class="chip">🖥️ 本地处理，隐私安全</div>
-    <div class="chip">⚡ 无需等待，秒级完成</div>
+    <div class="chip">🖥️ 全程本地，隐私安全</div>
+    <div class="chip">⚡ 无需上传，即时处理</div>
     <div class="chip">🆓 永久免费，无需注册</div>
     <div class="chip">📱 手机电脑均可用</div>
   </div>
 </div>
 
-<!-- ══ MAIN ══ -->
 <main>
-  <!-- Search -->
   <div class="search-row">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-    <input class="search-input" id="search" type="search" placeholder="搜索工具，如：PDF 转 Word…" oninput="onSearch(this.value)">
+    <input class="search-input" id="search" type="search" placeholder="搜索工具，如：Word 转 PDF…" oninput="onSearch(this.value)">
   </div>
-
-  <!-- Segments -->
   <div class="seg-row">
-    <div class="seg" id="seg">
+    <div class="seg">
       <button class="on" onclick="switchCat('all',this)">全部</button>
       <button onclick="switchCat('hot',this)">热门</button>
       <button onclick="switchCat('pdf',this)">PDF</button>
+      <button onclick="switchCat('office',this)">Office</button>
       <button onclick="switchCat('img',this)">图片</button>
-      <button onclick="switchCat('media',this)">视频/音频</button>
-      <button onclick="switchCat('ebook',this)">电子书</button>
     </div>
   </div>
-
-  <!-- Sections (rendered by JS) -->
   <div id="sections"></div>
 
-  <!-- Why section -->
   <div class="why">
     <h2>为什么选择我们</h2>
     <div class="why-grid">
-      <div class="why-card"><div class="why-icon">🖥️</div><div class="why-title">本地处理</div><div class="why-desc">文件在你的浏览器完成转换，不上传到任何服务器</div></div>
-      <div class="why-card"><div class="why-icon">⚡</div><div class="why-title">极速转换</div><div class="why-desc">无需上传等待，本地运算毫秒级响应</div></div>
-      <div class="why-card"><div class="why-icon">🆓</div><div class="why-title">完全免费</div><div class="why-desc">所有功能永久免费，无隐藏费用，无限次使用</div></div>
-      <div class="why-card"><div class="why-icon">📱</div><div class="why-title">全平台支持</div><div class="why-desc">电脑、手机、平板均可使用，无需安装软件</div></div>
-      <div class="why-card"><div class="why-icon">✅</div><div class="why-title">高质量输出</div><div class="why-desc">保留原始格式与样式，清晰还原内容</div></div>
-      <div class="why-card"><div class="why-icon">🔓</div><div class="why-title">无需登录</div><div class="why-desc">打开即用，无需注册账号，无广告骚扰</div></div>
+      <div class="why-card"><div class="why-ico">🖥️</div><div class="why-title">全程本地</div><div class="why-desc">文件在浏览器内完成转换，不经过任何服务器</div></div>
+      <div class="why-card"><div class="why-ico">⚡</div><div class="why-title">极速处理</div><div class="why-desc">无需上传等待，本地运算毫秒响应</div></div>
+      <div class="why-card"><div class="why-ico">🆓</div><div class="why-title">完全免费</div><div class="why-desc">所有功能永久免费，无隐藏收费</div></div>
+      <div class="why-card"><div class="why-ico">🔓</div><div class="why-title">无需登录</div><div class="why-desc">打开即用，无需注册任何账号</div></div>
+      <div class="why-card"><div class="why-ico">✅</div><div class="why-title">格式完整</div><div class="why-desc">尽可能保留原始格式与内容</div></div>
+      <div class="why-card"><div class="why-ico">📱</div><div class="why-title">全平台</div><div class="why-desc">电脑手机平板均可，无需安装</div></div>
     </div>
   </div>
 </main>
 
-<!-- ══ FOOTER ══ -->
 <footer>
-  <div>© 2025 PDF 工具箱 &nbsp;·&nbsp; 免费在线文件转换，核心功能本地处理</div>
-  <div class="footer-links">
-    <a href="#">关于</a><a href="#">帮助</a><a href="#">隐私政策</a>
-  </div>
+  <div>© 2025 PDF 工具箱 · 全程本地处理，安全免费</div>
+  <div class="footer-links"><a href="#">关于</a><a href="#">帮助</a><a href="#">隐私</a></div>
 </footer>
 
-<!-- ══ SHEET MODAL ══ -->
+<!-- Sheet Modal -->
 <div class="overlay" id="overlay" onclick="bgClose(event)">
-  <div class="sheet" id="sheet">
+  <div class="sheet">
     <div class="handle"></div>
-    <div class="sheet-head">
-      <div class="s-ico"   id="sIco">📄</div>
-      <div>
-        <div class="s-title" id="sTitle">工具</div>
-        <div class="s-sub"   id="sSub">格式</div>
-      </div>
-      <button class="s-close" onclick="closeSheet()">✕</button>
+    <div class="shead">
+      <div class="sico" id="sIco">📄</div>
+      <div><div class="stitle" id="sTitle">工具</div><div class="ssub" id="sSub">说明</div></div>
+      <button class="sclose" onclick="closeSheet()">✕</button>
     </div>
-    <div class="sheet-body" id="sheetBody"></div>
+    <div class="sbody" id="sBody"></div>
   </div>
 </div>
 
-<!-- ══ SCRIPTS ══ -->
 <script>
-// ═══════════════════════
-//  Tool definitions
-// ═══════════════════════
+// ════════════════════════════════════════
+//  TOOL DEFINITIONS — all local
+// ════════════════════════════════════════
 const TOOLS = [
-  // ── Real (browser-side) tools — marked with local:true ──
-  {id:'img-pdf',  n:'图片转PDF',    tag:'JPG/PNG/WebP→PDF',  ico:'🖼️',c:'cb',cats:['hot','img'],      local:true, h:'imgToPdf',    accept:'.jpg,.jpeg,.png,.webp',multi:true},
-  {id:'merge',    n:'PDF合并',      tag:'多个PDF→一个PDF',    ico:'📎',c:'cp',cats:['hot','pdf'],      local:true, h:'mergePdf',    accept:'.pdf',               multi:true},
-  {id:'split',    n:'PDF拆分',      tag:'按页面拆分PDF',      ico:'✂️',c:'ct',cats:['hot','pdf'],      local:true, h:'splitPdf',    accept:'.pdf',               multi:false, xtra:'split'},
-  {id:'compress', n:'PDF压缩',      tag:'减小PDF文件体积',    ico:'📑',c:'co',cats:['hot','pdf'],      local:true, h:'compressPdf', accept:'.pdf',               multi:false},
-  {id:'pdf-jpg',  n:'PDF转JPG',     tag:'PDF每页→JPG图片',   ico:'📷',c:'cg',cats:['hot','pdf','img'],local:true, h:'pdfToImg',    accept:'.pdf',               multi:false, params:{fmt:'jpg',mime:'image/jpeg'}},
-  {id:'pdf-png',  n:'PDF转PNG',     tag:'PDF每页→PNG图片',   ico:'📷',c:'cb',cats:['pdf','img'],      local:true, h:'pdfToImg',    accept:'.pdf',               multi:false, params:{fmt:'png',mime:'image/png'}},
-  {id:'img-cmp',  n:'图片压缩',     tag:'减小图片文件体积',   ico:'🗜️',c:'cg',cats:['hot','img'],      local:true, h:'compressImg', accept:'.jpg,.jpeg,.png,.webp',multi:true, xtra:'quality'},
-  {id:'jpg-png',  n:'JPG转PNG',     tag:'JPG→PNG',           ico:'🔄',c:'cb',cats:['img'],            local:true, h:'convImg',     accept:'.jpg,.jpeg',          multi:true, params:{to:'png',mime:'image/png'}},
-  {id:'png-jpg',  n:'PNG转JPG',     tag:'PNG→JPG',           ico:'🔄',c:'co',cats:['img'],            local:true, h:'convImg',     accept:'.png',                multi:true, params:{to:'jpg',mime:'image/jpeg'}},
-  {id:'jpg-webp', n:'JPG转WebP',    tag:'JPG→WebP（体积更小）',ico:'🔄',c:'ct',cats:['img'],          local:true, h:'convImg',     accept:'.jpg,.jpeg',          multi:true, params:{to:'webp',mime:'image/webp'}},
-  {id:'webp-jpg', n:'WebP转JPG',    tag:'WebP→JPG',          ico:'🔄',c:'ct',cats:['hot','img'],      local:true, h:'convImg',     accept:'.webp',               multi:true, params:{to:'jpg',mime:'image/jpeg'}},
-  {id:'webp-png', n:'WebP转PNG',    tag:'WebP→PNG',          ico:'🔄',c:'cb',cats:['img'],            local:true, h:'convImg',     accept:'.webp',               multi:true, params:{to:'png',mime:'image/png'}},
-  {id:'png-webp', n:'PNG转WebP',    tag:'PNG→WebP',          ico:'🔄',c:'ct',cats:['img'],            local:true, h:'convImg',     accept:'.png',                multi:true, params:{to:'webp',mime:'image/webp'}},
-
-  // ── Redirect tools ──
-  {id:'pdf-word', n:'PDF转Word',  tag:'PDF→DOCX',  ico:'📝',c:'cr',cats:['hot','pdf'],  url:'https://smallpdf.com/pdf-to-word'},
-  {id:'word-pdf', n:'Word转PDF',  tag:'DOCX→PDF',  ico:'📝',c:'cb',cats:['hot','pdf'],  url:'https://smallpdf.com/word-to-pdf'},
-  {id:'pdf-xl',   n:'PDF转Excel', tag:'PDF→XLSX',  ico:'📊',c:'cg',cats:['pdf'],        url:'https://smallpdf.com/pdf-to-excel'},
-  {id:'xl-pdf',   n:'Excel转PDF', tag:'XLSX→PDF',  ico:'📊',c:'cg',cats:['pdf'],        url:'https://smallpdf.com/excel-to-pdf'},
-  {id:'pdf-ppt',  n:'PDF转PPT',   tag:'PDF→PPTX',  ico:'📋',c:'co',cats:['pdf'],        url:'https://smallpdf.com/pdf-to-ppt'},
-  {id:'ppt-pdf',  n:'PPT转PDF',   tag:'PPTX→PDF',  ico:'📋',c:'co',cats:['hot','pdf'],  url:'https://smallpdf.com/ppt-to-pdf'},
-  {id:'pdf-lock', n:'PDF加密',    tag:'添加密码保护',ico:'🔒',c:'cr',cats:['pdf'],       url:'https://smallpdf.com/protect-pdf'},
-  {id:'pdf-unlock',n:'PDF解密',   tag:'移除密码',   ico:'🔓',c:'cr',cats:['pdf'],        url:'https://smallpdf.com/unlock-pdf'},
-  {id:'heic-jpg', n:'HEIC转JPG',  tag:'iPhone照片→JPG',ico:'📱',c:'ck',cats:['hot','img'],url:'https://heic.online/'},
-  {id:'pdf-tr-en',n:'PDF中文转英文',tag:'中→英翻译',ico:'🌐',c:'ci',cats:['hot','pdf'], url:'https://www.deepl.com/translator'},
-  {id:'pdf-tr-zh',n:'PDF英文转中文',tag:'英→中翻译',ico:'🌐',c:'ci',cats:['pdf'],       url:'https://www.deepl.com/translator'},
-  // Video
-  {id:'mp4-avi', n:'MP4转AVI',  tag:'MP4→AVI', ico:'🎬',c:'co',cats:['media'],url:'https://cloudconvert.com/mp4-to-avi'},
-  {id:'avi-mp4', n:'AVI转MP4',  tag:'AVI→MP4', ico:'🎬',c:'co',cats:['media'],url:'https://cloudconvert.com/avi-to-mp4'},
-  {id:'mp4-mov', n:'MP4转MOV',  tag:'MP4→MOV', ico:'🎬',c:'cb',cats:['media'],url:'https://cloudconvert.com/mp4-to-mov'},
-  {id:'mov-mp4', n:'MOV转MP4',  tag:'MOV→MP4', ico:'🎬',c:'cb',cats:['media'],url:'https://cloudconvert.com/mov-to-mp4'},
-  {id:'mp4-mkv', n:'MP4转MKV',  tag:'MP4→MKV', ico:'🎬',c:'cp',cats:['media'],url:'https://cloudconvert.com/mp4-to-mkv'},
-  {id:'mkv-mp4', n:'MKV转MP4',  tag:'MKV→MP4', ico:'🎬',c:'cp',cats:['media'],url:'https://cloudconvert.com/mkv-to-mp4'},
-  // Audio
-  {id:'mp3-wav', n:'MP3转WAV',  tag:'MP3→WAV',  ico:'🎵',c:'cb',cats:['media'],url:'https://cloudconvert.com/mp3-to-wav'},
-  {id:'wav-mp3', n:'WAV转MP3',  tag:'WAV→MP3',  ico:'🎵',c:'cb',cats:['media'],url:'https://cloudconvert.com/wav-to-mp3'},
-  {id:'mp3-flac',n:'MP3转FLAC', tag:'MP3→FLAC', ico:'🎵',c:'cp',cats:['media'],url:'https://cloudconvert.com/mp3-to-flac'},
-  {id:'flac-mp3',n:'FLAC转MP3', tag:'FLAC→MP3', ico:'🎵',c:'cp',cats:['media'],url:'https://cloudconvert.com/flac-to-mp3'},
-  {id:'mp3-aac', n:'MP3转AAC',  tag:'MP3→AAC',  ico:'🎵',c:'co',cats:['media'],url:'https://cloudconvert.com/mp3-to-aac'},
-  // Ebook
-  {id:'epub-pdf', n:'EPUB转PDF', tag:'EPUB→PDF', ico:'📚',c:'cp',cats:['ebook'],url:'https://cloudconvert.com/epub-to-pdf'},
-  {id:'mobi-pdf', n:'Mobi转PDF', tag:'Mobi→PDF', ico:'📚',c:'cp',cats:['ebook'],url:'https://cloudconvert.com/mobi-to-pdf'},
-  {id:'pdf-epub', n:'PDF转EPUB', tag:'PDF→EPUB', ico:'📚',c:'cp',cats:['ebook'],url:'https://cloudconvert.com/pdf-to-epub'},
-  {id:'epub-mobi',n:'EPUB转Mobi',tag:'EPUB→Mobi',ico:'📚',c:'co',cats:['ebook'],url:'https://cloudconvert.com/epub-to-mobi'},
-  {id:'azw3-epub',n:'AZW3转EPUB',tag:'Kindle→EPUB',ico:'📚',c:'cb',cats:['ebook'],url:'https://cloudconvert.com/azw3-to-epub'},
+  // ── PDF Tools ──
+  {id:'merge',   n:'PDF 合并',   tag:'多个PDF→一个PDF',    ico:'📎',c:'cp',cats:['hot','pdf'], h:'mergePdf',    accept:'.pdf',                multi:true},
+  {id:'split',   n:'PDF 拆分',   tag:'按页面拆分PDF',      ico:'✂️',c:'ct',cats:['hot','pdf'], h:'splitPdf',    accept:'.pdf',                multi:false, xtra:'split'},
+  {id:'compress',n:'PDF 压缩',   tag:'减小PDF文件体积',    ico:'📑',c:'co',cats:['hot','pdf'], h:'compressPdf', accept:'.pdf',                multi:false},
+  {id:'pdf-jpg', n:'PDF 转 JPG', tag:'PDF每页→JPG图片',   ico:'📷',c:'cg',cats:['hot','pdf','img'],h:'pdfToImg',accept:'.pdf',               multi:false, params:{fmt:'jpg',mime:'image/jpeg'}},
+  {id:'pdf-png', n:'PDF 转 PNG', tag:'PDF每页→PNG图片',   ico:'📷',c:'cb',cats:['pdf','img'], h:'pdfToImg',    accept:'.pdf',                multi:false, params:{fmt:'png',mime:'image/png'}},
+  {id:'img-pdf', n:'图片 转 PDF',tag:'JPG/PNG/WebP→PDF',  ico:'🖼️',c:'cb',cats:['hot','pdf','img'],h:'imgToPdf',accept:'.jpg,.jpeg,.png,.webp',multi:true},
+  // ── Office Tools ──
+  {id:'word-pdf',n:'Word 转 PDF',tag:'DOCX→PDF（保留格式）',ico:'📝',c:'cb',cats:['hot','office'],h:'wordToPdf',accept:'.docx,.doc',         multi:false},
+  {id:'pdf-word',n:'PDF 转 Word',tag:'PDF→DOCX（提取文字）',ico:'📝',c:'cr',cats:['hot','office'],h:'pdfToWord',accept:'.pdf',               multi:false},
+  {id:'xl-pdf',  n:'Excel 转 PDF',tag:'XLSX→PDF（表格转换）',ico:'📊',c:'cg',cats:['hot','office'],h:'excelToPdf',accept:'.xlsx,.xls',       multi:false},
+  {id:'ppt-pdf', n:'PPT 转 PDF', tag:'PPTX→PDF（提取内容）',ico:'📋',c:'co',cats:['hot','office'],h:'pptToPdf', accept:'.pptx,.ppt',         multi:false},
+  // ── Image Tools ──
+  {id:'img-cmp', n:'图片压缩',   tag:'减小图片体积',       ico:'🗜️',c:'cg',cats:['hot','img'], h:'compressImg', accept:'.jpg,.jpeg,.png,.webp',multi:true,  xtra:'quality'},
+  {id:'heic-jpg',n:'HEIC 转 JPG',tag:'iPhone照片→JPG',    ico:'📱',c:'ck',cats:['hot','img'], h:'heicToJpg',   accept:'.heic,.HEIC',          multi:true},
+  {id:'jpg-png', n:'JPG 转 PNG', tag:'JPG→PNG',           ico:'🔄',c:'cb',cats:['img'],       h:'convImg',     accept:'.jpg,.jpeg',           multi:true,  params:{to:'png',mime:'image/png'}},
+  {id:'png-jpg', n:'PNG 转 JPG', tag:'PNG→JPG',           ico:'🔄',c:'co',cats:['img'],       h:'convImg',     accept:'.png',                 multi:true,  params:{to:'jpg',mime:'image/jpeg'}},
+  {id:'jpg-webp',n:'JPG 转 WebP',tag:'JPG→WebP（更小体积）',ico:'🔄',c:'ct',cats:['img'],    h:'convImg',     accept:'.jpg,.jpeg',           multi:true,  params:{to:'webp',mime:'image/webp'}},
+  {id:'webp-jpg',n:'WebP 转 JPG',tag:'WebP→JPG',          ico:'🔄',c:'ct',cats:['img'],       h:'convImg',     accept:'.webp',                multi:true,  params:{to:'jpg',mime:'image/jpeg'}},
+  {id:'png-webp',n:'PNG 转 WebP',tag:'PNG→WebP',          ico:'🔄',c:'ct',cats:['img'],       h:'convImg',     accept:'.png',                 multi:true,  params:{to:'webp',mime:'image/webp'}},
+  {id:'webp-png',n:'WebP 转 PNG',tag:'WebP→PNG',          ico:'🔄',c:'cb',cats:['img'],       h:'convImg',     accept:'.webp',                multi:true,  params:{to:'png',mime:'image/png'}},
 ];
 
-const CATS = [
-  {id:'hot',  label:'热门工具'},
-  {id:'pdf',  label:'PDF 工具'},
-  {id:'img',  label:'图片工具'},
-  {id:'media',label:'视频 / 音频'},
-  {id:'ebook',label:'电子书转换'},
+const CATS=[
+  {id:'hot',   label:'热门工具'},
+  {id:'pdf',   label:'PDF 工具'},
+  {id:'office',label:'Office 文档'},
+  {id:'img',   label:'图片工具'},
 ];
 
-// ═══════════════════════
+// ════════════════════════════════════════
 //  Render
-// ═══════════════════════
-function esc(s){return s.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
+// ════════════════════════════════════════
+const esc=s=>s.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
 
-function renderSections(){
-  document.getElementById('sections').innerHTML = CATS.map(cat=>{
-    const list = TOOLS.filter(t=>t.cats.includes(cat.id));
-    return `<div class="section" data-cat="${cat.id}">
-      <div class="section-label">${cat.label}</div>
-      <div class="grid">${list.map(cardHtml).join('')}</div>
-    </div>`;
-  }).join('');
-}
-
-function cardHtml(t){
-  const localCls = t.local?' local':'';
-  const fn = t.url
-    ? `openRedir('${esc(t.n)}','${esc(t.tag)}','${esc(t.ico)}','${esc(t.url)}')`
-    : `openTool('${t.id}')`;
-  return `<div class="card ${t.c}${localCls}" onclick="${fn}">
-    <div class="card-ico">${t.ico}</div>
-    <div class="card-name">${t.n}</div>
-    <div class="card-tag">${t.tag}</div>
+document.getElementById('sections').innerHTML=CATS.map(cat=>{
+  const list=TOOLS.filter(t=>t.cats.includes(cat.id));
+  return `<div class="section" data-cat="${cat.id}">
+    <div class="section-label">${cat.label}</div>
+    <div class="grid">${list.map(t=>`<div class="card ${t.c}" onclick="openTool('${t.id}')">
+      <div class="card-ico">${t.ico}</div>
+      <div class="card-name">${t.n}</div>
+      <div class="card-tag">${t.tag}</div>
+    </div>`).join('')}</div>
   </div>`;
-}
+}).join('');
 
-renderSections();
-
-// ═══════════════════════
+// ════════════════════════════════════════
 //  Search & Tabs
-// ═══════════════════════
+// ════════════════════════════════════════
 function onSearch(q){
   q=q.trim().toLowerCase();
   document.querySelectorAll('.card').forEach(c=>{
@@ -540,44 +324,16 @@ function onSearch(q){
     c.classList.toggle('hidden',!!q&&!txt.includes(q));
   });
 }
-
 function switchCat(cat,btn){
   document.querySelectorAll('.seg button').forEach(b=>b.classList.remove('on'));
   btn.classList.add('on');
-  document.querySelectorAll('.section').forEach(s=>{
-    s.style.display=(cat==='all'||s.dataset.cat===cat)?'':'none';
-  });
+  document.querySelectorAll('.section').forEach(s=>{s.style.display=(cat==='all'||s.dataset.cat===cat)?'':'none'});
 }
 
-// ═══════════════════════
-//  Redirect modal
-// ═══════════════════════
-function openRedir(name,tag,ico,url){
-  document.getElementById('sIco').textContent=ico;
-  document.getElementById('sTitle').textContent=name;
-  document.getElementById('sSub').textContent=tag;
-  document.getElementById('sheetBody').innerHTML=`
-    <div class="redir-body">
-      <div class="redir-ico">🔗</div>
-      <div class="redir-title">跳转到免费服务</div>
-      <div class="redir-desc">
-        「<strong>${name}</strong>」需要服务器处理，<br>
-        将跳转到免费的第三方工具完成转换，<br>
-        <strong>完全免费，无需注册。</strong>
-      </div>
-      <button class="btn btn-blue btn-full" onclick="window.open('${url}','_blank')">
-        ↗ 前往免费工具
-      </button>
-      <button class="btn btn-ghost btn-full" onclick="closeSheet()">取消</button>
-    </div>`;
-  showSheet();
-}
-
-// ═══════════════════════
-//  Real tool modal
-// ═══════════════════════
-let curTool=null, files=[];
-let splitMode='all';
+// ════════════════════════════════════════
+//  Sheet
+// ════════════════════════════════════════
+let curTool=null,files=[];
 
 function openTool(id){
   curTool=TOOLS.find(t=>t.id===id);
@@ -586,57 +342,42 @@ function openTool(id){
   document.getElementById('sIco').textContent=curTool.ico;
   document.getElementById('sTitle').textContent=curTool.n;
   document.getElementById('sSub').textContent=curTool.tag;
-  document.getElementById('sheetBody').innerHTML=buildUI(curTool);
+  document.getElementById('sBody').innerHTML=buildUI(curTool);
   showSheet();
 }
 
 function buildUI(t){
-  let xtraHtml='';
-  if(t.xtra==='quality'){
-    xtraHtml=`<div class="opts" id="opts">
-      <div class="opt-row">
-        <div class="opt-label">压缩质量：<span id="qv">75</span>%</div>
-        <input type="range" id="qSlider" min="10" max="95" value="75"
-          oninput="document.getElementById('qv').textContent=this.value">
-        <div class="opt-hint">数值越低，体积越小，质量越低</div>
+  let xtra='';
+  if(t.xtra==='quality') xtra=`<div class="opts" id="opts">
+    <div class="opt-row">
+      <div class="opt-label">压缩质量：<span id="qv">75</span>%</div>
+      <input type="range" id="qSlider" min="10" max="95" value="75" oninput="document.getElementById('qv').textContent=this.value">
+      <div class="opt-hint">数值越低，体积越小，画质越低</div>
+    </div></div>`;
+  if(t.xtra==='split') xtra=`<div class="opts" id="opts">
+    <div class="opt-row">
+      <div class="opt-label">拆分方式</div>
+      <div class="seg-mini" id="splitSeg">
+        <button class="on" onclick="setSplit('all',this)">每页单独</button>
+        <button onclick="setSplit('range',this)">自定义范围</button>
       </div>
-    </div>`;
-  } else if(t.xtra==='split'){
-    xtraHtml=`<div class="opts" id="opts">
-      <div class="opt-row">
-        <div class="opt-label">拆分方式</div>
-        <div class="seg-mini" id="splitSeg">
-          <button class="on" onclick="setSplit('all',this)">每页单独</button>
-          <button onclick="setSplit('range',this)">自定义范围</button>
-        </div>
-      </div>
-      <div id="rangeRow" style="display:none" class="opt-row">
-        <div class="opt-label">页面范围</div>
-        <input class="text-input" id="rangeIn" placeholder="例如：1-3, 5, 8-10">
-        <div class="opt-hint">页码从1开始，用逗号分隔多个范围</div>
-      </div>
-    </div>`;
-  }
-
+    </div>
+    <div id="rangeRow" style="display:none" class="opt-row">
+      <div class="opt-label">页面范围</div>
+      <input class="text-input" id="rangeIn" placeholder="例：1-3, 5, 8-10">
+      <div class="opt-hint">页码从1开始，逗号分隔多个范围</div>
+    </div></div>`;
   return `
-    <div class="dz" id="dz"
-      onclick="document.getElementById('fi').click()"
-      ondragover="dzOver(event)" ondragleave="dzLeave()" ondrop="dzDrop(event)">
-      <input type="file" id="fi" style="display:none"
-        accept="${t.accept}" ${t.multi?'multiple':''}
-        onchange="onFiles(this.files)">
+    <div class="dz" id="dz" onclick="document.getElementById('fi').click()" ondragover="dzOver(event)" ondragleave="dzLeave()" ondrop="dzDrop(event)">
+      <input type="file" id="fi" style="display:none" accept="${t.accept}" ${t.multi?'multiple':''} onchange="onFiles(this.files)">
       <div class="dz-ico">📂</div>
       <div class="dz-text">点击选择，或拖拽文件到这里</div>
-      <div class="dz-hint">支持 ${t.accept.replace(/\./g,'').toUpperCase().replace(/,/g,' / ')}</div>
-      <button class="btn btn-blue" onclick="event.stopPropagation();document.getElementById('fi').click()">
-        选择文件
-      </button>
+      <div class="dz-hint">${t.accept.replace(/\./g,'').toUpperCase().replace(/,/g,' / ')}</div>
+      <button class="btn btn-blue" onclick="event.stopPropagation();document.getElementById('fi').click()">选择文件</button>
     </div>
-    ${xtraHtml}
+    ${xtra}
     <div class="flist" id="flist"></div>
-    <button class="btn btn-blue btn-full" id="goBtn" style="display:none" onclick="go()">
-      开始转换
-    </button>
+    <button class="btn btn-blue btn-full" id="goBtn" style="display:none" onclick="go()">开始转换</button>
     <div class="prog" id="prog">
       <div class="prog-head"><span id="pLbl">处理中…</span><span id="pPct">0%</span></div>
       <div class="prog-track"><div class="prog-bar" id="pBar"></div></div>
@@ -645,6 +386,7 @@ function buildUI(t){
     <div class="err" id="errDiv"><div class="err-txt" id="errTxt"></div></div>`;
 }
 
+let splitMode='all';
 function setSplit(m,btn){
   splitMode=m;
   document.querySelectorAll('#splitSeg button').forEach(b=>b.classList.remove('on'));
@@ -652,65 +394,50 @@ function setSplit(m,btn){
   document.getElementById('rangeRow').style.display=m==='range'?'':'none';
 }
 
-// ── File handling ──
-const EXT_ICO={pdf:'📄',doc:'📝',docx:'📝',jpg:'🖼️',jpeg:'🖼️',png:'🖼️',webp:'🖼️',mp4:'🎬',mp3:'🎵',wav:'🎵'};
+const EXT_ICO={pdf:'📄',doc:'📝',docx:'📝',xls:'📊',xlsx:'📊',ppt:'📋',pptx:'📋',jpg:'🖼️',jpeg:'🖼️',png:'🖼️',webp:'🖼️',heic:'📱'};
 
 function onFiles(fl){
   files=Array.from(fl);
-  renderFiles();
-  const opts=document.getElementById('opts');
-  if(opts)opts.classList.add('on');
-  document.getElementById('goBtn').style.display=files.length?'flex':'none';
-}
-
-function renderFiles(){
   const el=document.getElementById('flist');
   if(!el)return;
   el.className='flist on';
   el.innerHTML=files.map((f,i)=>{
     const ext=f.name.split('.').pop().toLowerCase();
-    const ico=EXT_ICO[ext]||'📁';
     const sz=f.size>1048576?(f.size/1048576).toFixed(1)+' MB':Math.round(f.size/1024)+' KB';
-    return `<div class="fitem">
-      <span class="fi-ico">${ico}</span>
-      <span class="fi-name">${f.name}</span>
-      <span class="fi-size">${sz}</span>
-      <button class="fi-del" onclick="delFile(${i})">✕</button>
-    </div>`;
+    return `<div class="fitem"><span class="fi-ico">${EXT_ICO[ext]||'📁'}</span><span class="fi-name">${f.name}</span><span class="fi-size">${sz}</span><button class="fi-del" onclick="delFile(${i})">✕</button></div>`;
   }).join('');
+  const opts=document.getElementById('opts');
+  if(opts)opts.classList.add('on');
+  document.getElementById('goBtn').style.display='flex';
 }
 
 function delFile(i){
   files.splice(i,1);
-  renderFiles();
   if(!files.length){
     document.getElementById('flist').className='flist';
     document.getElementById('goBtn').style.display='none';
-    const opts=document.getElementById('opts');
-    if(opts)opts.classList.remove('on');
-  }
+    const o=document.getElementById('opts');if(o)o.classList.remove('on');
+  }else onFiles(files);
 }
 
 function dzOver(e){e.preventDefault();document.getElementById('dz').classList.add('drag')}
 function dzLeave(){document.getElementById('dz').classList.remove('drag')}
 function dzDrop(e){e.preventDefault();dzLeave();onFiles(e.dataTransfer.files)}
 
-// ── Progress ──
 function prog(pct,lbl){
-  const b=document.getElementById('pBar'),p=document.getElementById('pPct'),l=document.getElementById('pLbl');
-  if(b)b.style.width=pct+'%';
-  if(p)p.textContent=Math.round(pct)+'%';
-  if(l&&lbl)l.textContent=lbl;
+  const b=document.getElementById('pBar');if(b)b.style.width=pct+'%';
+  const p=document.getElementById('pPct');if(p)p.textContent=Math.round(pct)+'%';
+  const l=document.getElementById('pLbl');if(l&&lbl)l.textContent=lbl;
 }
 
 function showErr(msg){
   document.getElementById('prog').className='prog';
   document.getElementById('errDiv').className='err on';
-  document.getElementById('errTxt').textContent='⚠️ '+msg;
+  document.getElementById('errTxt').innerHTML=msg;
   document.getElementById('goBtn').style.display='flex';
-  const dz=document.getElementById('dz');if(dz)dz.style.display='';
-  const opts=document.getElementById('opts');if(opts)opts.style.display='';
-  const fl=document.getElementById('flist');if(fl)fl.style.display='';
+  const d=document.getElementById('dz');if(d)d.style.display='';
+  const o=document.getElementById('opts');if(o)o.style.display='';
+  const f=document.getElementById('flist');if(f&&files.length)f.style.display='';
 }
 
 function showResult(blobs){
@@ -718,60 +445,57 @@ function showResult(blobs){
   window._blobs=blobs;
   const el=document.getElementById('resultDiv');
   el.className='result on';
-  const btns=blobs.map((b,i)=>
-    `<button class="btn btn-green btn-full" style="margin-top:8px" onclick="dl(${i})">⬇ ${b.name}</button>`
-  ).join('');
-  el.innerHTML=`
-    <div class="result-ico">✅</div>
-    <div class="result-title">转换成功${blobs.length>1?`，共 ${blobs.length} 个文件`:''}</div>
-    <div class="result-note">文件已在本地处理完成，点击下载</div>
+  const btns=blobs.map((b,i)=>`<button class="btn btn-green btn-full" style="margin-top:8px" onclick="dl(${i})">⬇ ${b.name}</button>`).join('');
+  el.innerHTML=`<div class="result-ico">✅</div>
+    <div class="result-title">转换成功！</div>
+    <div class="result-note">文件已在本地处理完成</div>
     ${btns}
-    <button class="btn btn-ghost btn-full" style="margin-top:8px" onclick="resetTool()">再转一个</button>`;
+    <button class="btn btn-gray btn-full" style="margin-top:8px" onclick="openTool(curTool.id)">再转一个</button>`;
 }
 
 function dl(i){
-  const {blob,name}=window._blobs[i];
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download=name;a.click();
+  const{blob,name}=window._blobs[i];
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
 
-function resetTool(){openTool(curTool.id)}
-
-// ── Start conversion ──
 async function go(){
   if(!files.length)return;
   const t=curTool;
   const opts={...(t.params||{})};
-  if(t.xtra==='quality')opts.q=parseInt(document.getElementById('qSlider')?.value||75);
+  if(t.xtra==='quality') opts.q=parseInt(document.getElementById('qSlider')?.value||75);
   if(t.xtra==='split'){opts.mode=splitMode;opts.range=document.getElementById('rangeIn')?.value||'';}
 
-  // Hide UI
   document.getElementById('goBtn').style.display='none';
   document.getElementById('dz').style.display='none';
-  const opEl=document.getElementById('opts');if(opEl)opEl.style.display='none';
+  const oe=document.getElementById('opts');if(oe)oe.style.display='none';
   document.getElementById('flist').style.display='none';
   document.getElementById('errDiv').className='err';
   document.getElementById('prog').className='prog on';
   prog(0,'准备中…');
-
   try{
     const blobs=await CONV[t.h](files,opts);
     prog(100,'完成！');
     setTimeout(()=>showResult(blobs),200);
   }catch(e){
-    showErr(e.message||'转换失败，请检查文件格式是否正确');
+    showErr('⚠️ '+(e.message||'转换失败，请检查文件格式'));
   }
 }
 
-// ═══════════════════════
+function showSheet(){document.getElementById('overlay').classList.add('show');document.body.style.overflow='hidden'}
+function closeSheet(){document.getElementById('overlay').classList.remove('show');document.body.style.overflow=''}
+function bgClose(e){if(e.target===document.getElementById('overlay'))closeSheet()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+
+// ════════════════════════════════════════
 //  Utilities
-// ═══════════════════════
+// ════════════════════════════════════════
+const toBuf=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>res(e.target.result);r.onerror=rej;r.readAsArrayBuffer(f)});
 const toDataUrl=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>res(e.target.result);r.onerror=rej;r.readAsDataURL(f)});
-const toBuf    =f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>res(e.target.result);r.onerror=rej;r.readAsArrayBuffer(f)});
-const loadImg  =s=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=s});
-const cvBlob   =(c,m,q)=>new Promise(r=>c.toBlob(r,m,q));
+const loadImg=s=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=s});
+const cvBlob=(c,m,q)=>new Promise(r=>c.toBlob(r,m,q));
+const pdfBlob=b=>new Blob([b],{type:'application/pdf'});
+const docxMime='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
 function parseRanges(str,total){
   return str.split(',').flatMap(p=>{
@@ -781,191 +505,353 @@ function parseRanges(str,total){
       a=Math.max(0,Math.min(a,total-1));b=Math.max(0,Math.min(b,total-1));
       if(isNaN(a)||isNaN(b))return[];
       return[Array.from({length:b-a+1},(_,i)=>a+i)];
-    }else{
-      const n=parseInt(p.trim())-1;
-      if(isNaN(n)||n<0||n>=total)return[];
-      return[[n]];
-    }
+    }else{const n=parseInt(p.trim())-1;return(!isNaN(n)&&n>=0&&n<total)?[[n]]:[];}
   }).filter(r=>r.length);
 }
 
-function pdfBlob(bytes){return new Blob([bytes],{type:'application/pdf'})}
-async function makeZip(results){
-  const zip=new JSZip();
-  results.forEach(r=>zip.file(r.name,r.blob));
-  return{blob:await zip.generateAsync({type:'blob'}),name:'files.zip'};
+// Render HTML node to multi-page PDF
+async function htmlToPdf(container,pdf,progCb){
+  await new Promise(r=>setTimeout(r,200));
+  const canvas=await html2canvas(container,{scale:1.5,useCORS:true,logging:false,backgroundColor:'#ffffff',allowTaint:true});
+  document.body.removeChild(container);
+  const pdfW=pdf.internal.pageSize.getWidth();
+  const pdfH=pdf.internal.pageSize.getHeight();
+  const imgW=canvas.width,imgH=canvas.height;
+  const ratio=pdfW/imgW;
+  const pageImgH=Math.floor(pdfH/ratio);
+  let offsetY=0,pageNum=0;
+  while(offsetY<imgH){
+    if(pageNum>0)pdf.addPage();
+    const sliceH=Math.min(pageImgH,imgH-offsetY);
+    const pc=document.createElement('canvas');pc.width=imgW;pc.height=sliceH;
+    const ctx=pc.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,imgW,sliceH);
+    ctx.drawImage(canvas,0,offsetY,imgW,sliceH,0,0,imgW,sliceH);
+    pdf.addImage(pc.toDataURL('image/jpeg',0.92),'JPEG',0,0,pdfW,sliceH*ratio);
+    offsetY+=pageImgH;pageNum++;
+    if(progCb)progCb(Math.min(98,80+offsetY/imgH*18));
+  }
 }
 
-// ═══════════════════════
+// ════════════════════════════════════════
 //  Converters
-// ═══════════════════════
+// ════════════════════════════════════════
 const CONV={
 
-  /* ── Images → PDF ── */
-  async imgToPdf(fls){
-    prog(5,'加载图片…');
-    const{jsPDF}=window.jspdf;
-    let doc=null;
-    for(let i=0;i<fls.length;i++){
-      const url=await toDataUrl(fls[i]);
-      const img=await loadImg(url);
-      const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
-      const ori=W>H?'l':'p';
-      if(!doc){doc=new jsPDF({unit:'px',format:[W,H],orientation:ori});}
-      else{doc.addPage([W,H],ori);}
-      const fmt=fls[i].type.includes('png')?'PNG':'JPEG';
-      doc.addImage(url,fmt,0,0,W,H);
-      prog(10+(i+1)/fls.length*85,`处理第 ${i+1}/${fls.length} 张…`);
-    }
-    const blob=doc.output('blob');
-    return[{blob,name:'images.pdf'}];
-  },
-
-  /* ── PDF Merge ── */
+  /* PDF合并 */
   async mergePdf(fls){
     prog(5,'准备合并…');
     const merged=await PDFLib.PDFDocument.create();
     for(let i=0;i<fls.length;i++){
       const buf=await toBuf(fls[i]);
-      let src;
-      try{src=await PDFLib.PDFDocument.load(buf);}
-      catch{throw new Error(`"${fls[i].name}" 读取失败，可能已加密`);}
+      let src;try{src=await PDFLib.PDFDocument.load(buf);}catch{throw new Error(`"${fls[i].name}" 读取失败，可能已加密`);}
       const pages=await merged.copyPages(src,src.getPageIndices());
       pages.forEach(p=>merged.addPage(p));
-      prog(10+(i+1)/fls.length*80,`合并第 ${i+1}/${fls.length} 个…`);
+      prog(10+(i+1)/fls.length*80,`合并 ${i+1}/${fls.length}…`);
     }
     prog(95,'生成文件…');
-    const bytes=await merged.save();
-    return[{blob:pdfBlob(bytes),name:'merged.pdf'}];
+    return[{blob:pdfBlob(await merged.save()),name:'merged.pdf'}];
   },
 
-  /* ── PDF Split ── */
+  /* PDF拆分 */
   async splitPdf(fls,opts){
     prog(5,'读取PDF…');
     const buf=await toBuf(fls[0]);
-    let pdf;
-    try{pdf=await PDFLib.PDFDocument.load(buf);}
-    catch{throw new Error('无法读取PDF，可能已加密');}
+    let pdf;try{pdf=await PDFLib.PDFDocument.load(buf);}catch{throw new Error('无法读取PDF，可能已加密');}
     const total=pdf.getPageCount();
-
-    let ranges;
-    if(opts.mode==='range'&&opts.range.trim()){
-      ranges=parseRanges(opts.range,total);
-      if(!ranges.length)throw new Error('页面范围格式有误，请重新输入（例如：1-3, 5, 8）');
-    }else{
-      ranges=Array.from({length:total},(_,i)=>[i]);
-    }
-
+    let ranges=opts.mode==='range'&&opts.range.trim()?parseRanges(opts.range,total):Array.from({length:total},(_,i)=>[i]);
+    if(!ranges.length)throw new Error('页面范围格式有误，请检查输入');
     const results=[];
     for(let i=0;i<ranges.length;i++){
       const d=await PDFLib.PDFDocument.create();
-      const pg=await d.copyPages(pdf,ranges[i]);
-      pg.forEach(p=>d.addPage(p));
-      const b=await d.save();
-      const lbl=ranges[i].length===1
-        ?`page_${ranges[i][0]+1}`
-        :`pages_${ranges[i][0]+1}-${ranges[i][ranges[i].length-1]+1}`;
-      results.push({blob:pdfBlob(b),name:`${lbl}.pdf`});
-      prog(15+(i+1)/ranges.length*80,`拆分第 ${i+1}/${ranges.length} 份…`);
+      const pg=await d.copyPages(pdf,ranges[i]);pg.forEach(p=>d.addPage(p));
+      const lbl=ranges[i].length===1?`page_${ranges[i][0]+1}`:`pages_${ranges[i][0]+1}-${ranges[i][ranges[i].length-1]+1}`;
+      results.push({blob:pdfBlob(await d.save()),name:`${lbl}.pdf`});
+      prog(15+(i+1)/ranges.length*80,`拆分 ${i+1}/${ranges.length}…`);
     }
-
     if(results.length===1)return results;
-    prog(97,'打包中…');
-    const zip=new JSZip();
-    results.forEach(r=>zip.file(r.name,r.blob));
-    const zb=await zip.generateAsync({type:'blob'});
-    return[{blob:zb,name:'split_pdf.zip'}];
+    prog(97,'打包…');
+    const zip=new JSZip();results.forEach(r=>zip.file(r.name,r.blob));
+    return[{blob:await zip.generateAsync({type:'blob'}),name:'split_pdf.zip'}];
   },
 
-  /* ── PDF Compress ── */
+  /* PDF压缩 */
   async compressPdf(fls){
     prog(10,'读取PDF…');
     const buf=await toBuf(fls[0]);
-    let pdf;
-    try{pdf=await PDFLib.PDFDocument.load(buf,{updateMetadata:false});}
-    catch{throw new Error('无法读取PDF，可能已加密');}
+    let pdf;try{pdf=await PDFLib.PDFDocument.load(buf,{updateMetadata:false});}catch{throw new Error('无法读取PDF，可能已加密');}
     prog(60,'优化中…');
     const bytes=await pdf.save({useObjectStreams:true,addDefaultPage:false});
     const saved=Math.max(0,Math.round((1-bytes.byteLength/fls[0].size)*100));
-    prog(100,'完成');
-    const name=fls[0].name.replace(/\.pdf$/i,'')+'_compressed.pdf';
-    return[{blob:pdfBlob(bytes),name,note:`节省约 ${saved}%`}];
+    return[{blob:pdfBlob(bytes),name:fls[0].name.replace(/\.pdf$/i,'')+'_compressed.pdf',note:`节省 ${saved}%`}];
   },
 
-  /* ── PDF → Images ── */
+  /* PDF→图片 */
   async pdfToImg(fls,opts){
     prog(5,'初始化…');
-    if(typeof pdfjsLib!=='undefined'&&!pdfjsLib.GlobalWorkerOptions.workerSrc){
-      pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    }
     const buf=await toBuf(fls[0]);
-    prog(15,'读取PDF…');
     const pdfDoc=await pdfjsLib.getDocument({data:buf}).promise;
     const n=pdfDoc.numPages;
-    const fmt=opts.fmt||'jpg',mime=opts.mime||'image/jpeg';
-    const q=fmt==='jpg'?0.92:undefined;
-
+    const fmt=opts.fmt||'jpg',mime=opts.mime||'image/jpeg',q=fmt==='jpg'?0.92:undefined;
     const results=[];
     for(let i=1;i<=n;i++){
       const page=await pdfDoc.getPage(i);
       const vp=page.getViewport({scale:2.0});
-      const cv=document.createElement('canvas');
-      cv.width=vp.width;cv.height=vp.height;
+      const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
       const ctx=cv.getContext('2d');
       if(fmt==='jpg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);}
       await page.render({canvasContext:ctx,viewport:vp}).promise;
-      const blob=await cvBlob(cv,mime,q);
-      results.push({blob,name:`page_${i}.${fmt}`});
-      prog(20+i/n*75,`渲染第 ${i}/${n} 页…`);
+      results.push({blob:await cvBlob(cv,mime,q),name:`page_${i}.${fmt}`});
+      prog(15+i/n*80,`渲染第 ${i}/${n} 页…`);
     }
-
     if(results.length===1)return results;
-    prog(97,'打包中…');
-    const zip=new JSZip();
-    results.forEach(r=>zip.file(r.name,r.blob));
-    const zb=await zip.generateAsync({type:'blob'});
-    return[{blob:zb,name:`pdf_to_${fmt}.zip`}];
+    prog(97,'打包…');
+    const zip=new JSZip();results.forEach(r=>zip.file(r.name,r.blob));
+    return[{blob:await zip.generateAsync({type:'blob'}),name:`pdf_to_${fmt}.zip`}];
   },
 
-  /* ── Image Compress ── */
-  async compressImg(fls,opts){
-    const q=(opts.q||75)/100;
-    const results=[];
+  /* 图片→PDF */
+  async imgToPdf(fls){
+    prog(5,'加载图片…');
+    const{jsPDF}=window.jspdf;let doc=null;
     for(let i=0;i<fls.length;i++){
-      const url=await toDataUrl(fls[i]);
-      const img=await loadImg(url);
-      const cv=document.createElement('canvas');
-      cv.width=img.naturalWidth||img.width;cv.height=img.naturalHeight||img.height;
-      const ctx=cv.getContext('2d');
-      ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
-      ctx.drawImage(img,0,0);
-      const blob=await cvBlob(cv,'image/jpeg',q);
-      const base=fls[i].name.replace(/\.[^.]+$/,'');
-      results.push({blob,name:`${base}_compressed.jpg`});
-      prog((i+1)/fls.length*95,`压缩第 ${i+1}/${fls.length} 张…`);
+      const url=await toDataUrl(fls[i]);const img=await loadImg(url);
+      const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
+      const ori=W>H?'l':'p';
+      if(!doc){doc=new jsPDF({unit:'px',format:[W,H],orientation:ori});}else{doc.addPage([W,H],ori);}
+      doc.addImage(url,fls[i].type.includes('png')?'PNG':'JPEG',0,0,W,H);
+      prog(10+(i+1)/fls.length*85,`处理第 ${i+1}/${fls.length} 张…`);
+    }
+    return[{blob:doc.output('blob'),name:'images.pdf'}];
+  },
+
+  /* Word→PDF */
+  async wordToPdf(fls){
+    prog(5,'读取 Word 文件…');
+    if(!window.mammoth)throw new Error('转换库正在加载，请稍后重试');
+    if(!window.html2canvas)throw new Error('渲染库正在加载，请稍后重试');
+    const buf=await toBuf(fls[0]);
+    prog(20,'解析文档内容…');
+    const result=await mammoth.convertToHtml({arrayBuffer:buf});
+    const html=result.value;
+    if(!html.trim())throw new Error('文档内容为空或格式不支持（仅支持 .docx 格式）');
+    prog(40,'渲染页面…');
+    const container=document.createElement('div');
+    container.style.cssText='position:fixed;left:-9999px;top:0;width:794px;padding:54px 64px;background:#fff;color:#000;font-family:"Helvetica Neue",Arial,"PingFang SC",sans-serif;font-size:14px;line-height:1.8;box-sizing:border-box';
+    container.innerHTML=`<style>
+      h1,h2,h3,h4,h5,h6{margin:.7em 0 .3em;line-height:1.3;font-weight:700}
+      h1{font-size:1.8em}h2{font-size:1.5em}h3{font-size:1.2em}
+      p{margin:0 0 .7em}ul,ol{margin:0 0 .7em;padding-left:1.6em}
+      li{margin:.2em 0}table{border-collapse:collapse;width:100%;margin-bottom:.8em}
+      td,th{border:1px solid #ddd;padding:6px 10px}th{background:#f5f5f5;font-weight:600}
+      strong{font-weight:700}em{font-style:italic}img{max-width:100%;height:auto}
+      a{color:#0066cc}hr{border:none;border-top:1px solid #ddd;margin:1em 0}
+    </style>${html}`;
+    document.body.appendChild(container);
+    prog(60,'生成 PDF…');
+    const{jsPDF}=window.jspdf;
+    const pdf=new jsPDF({unit:'pt',format:'a4',orientation:'portrait'});
+    await htmlToPdf(container,pdf,p=>prog(p,'生成中…'));
+    return[{blob:pdf.output('blob'),name:fls[0].name.replace(/\.docx?$/i,'')+'.pdf'}];
+  },
+
+  /* PDF→Word */
+  async pdfToWord(fls){
+    prog(5,'读取 PDF…');
+    if(!window.docx)throw new Error('转换库正在加载，请稍后重试');
+    const buf=await toBuf(fls[0]);
+    const pdfDoc=await pdfjsLib.getDocument({data:buf}).promise;
+    const total=pdfDoc.numPages;
+    prog(10,'提取文字内容…');
+    const{Document,Paragraph,TextRun,Packer,HeadingLevel}=window.docx;
+    const children=[];
+    for(let i=1;i<=total;i++){
+      const page=await pdfDoc.getPage(i);
+      const content=await page.getTextContent();
+      let lastY=null,line='';
+      for(const item of content.items){
+        if(lastY!==null&&Math.abs(item.transform[5]-lastY)>8){
+          if(line.trim())children.push(new Paragraph({children:[new TextRun({text:line.trim(),size:24})]}));
+          line='';
+        }
+        line+=item.str+(item.hasEOL?' ':'');
+        lastY=item.transform[5];
+      }
+      if(line.trim())children.push(new Paragraph({children:[new TextRun({text:line.trim(),size:24})]}));
+      if(i<total)children.push(new Paragraph({pageBreakBefore:true,children:[new TextRun('')]}));
+      prog(10+i/total*80,`提取第 ${i}/${total} 页…`);
+    }
+    prog(92,'生成 Word 文件…');
+    const doc=new Document({sections:[{properties:{},children}]});
+    const blob=await Packer.toBlob(doc);
+    return[{blob,name:fls[0].name.replace(/\.pdf$/i,'')+'.docx'}];
+  },
+
+  /* Excel→PDF */
+  async excelToPdf(fls){
+    prog(5,'读取 Excel 文件…');
+    if(!window.XLSX)throw new Error('转换库正在加载，请稍后重试');
+    if(!window.html2canvas)throw new Error('渲染库正在加载，请稍后重试');
+    const buf=await toBuf(fls[0]);
+    const wb=XLSX.read(buf,{type:'array'});
+    const{jsPDF}=window.jspdf;
+    const pdf=new jsPDF({unit:'pt',format:'a4',orientation:'landscape'});
+    let firstPage=true;
+    for(let si=0;si<wb.SheetNames.length;si++){
+      const sheetName=wb.SheetNames[si];
+      const ws=wb.Sheets[sheetName];
+      const htmlStr=XLSX.utils.sheet_to_html(ws,{editable:false});
+      prog(10+si/wb.SheetNames.length*65,`处理工作表「${sheetName}」…`);
+      const container=document.createElement('div');
+      container.style.cssText='position:fixed;left:-9999px;top:0;background:#fff;padding:24px;min-width:800px';
+      container.innerHTML=`<style>
+        body{font-family:Arial,sans-serif}
+        table{border-collapse:collapse;font-size:11px;font-family:Arial,sans-serif;min-width:600px}
+        td,th{border:1px solid #bbb;padding:5px 8px;white-space:nowrap}
+        tr:nth-child(even) td{background:#f9f9f9}
+        th{background:#e8e8e8;font-weight:600}
+        caption{display:none}
+      </style><h3 style="font-family:Arial;font-size:13px;margin-bottom:10px;color:#333">${sheetName}</h3>${htmlStr}`;
+      document.body.appendChild(container);
+      await new Promise(r=>setTimeout(r,150));
+      const canvas=await html2canvas(container,{scale:1.5,useCORS:true,logging:false,backgroundColor:'#fff'});
+      document.body.removeChild(container);
+      if(!firstPage)pdf.addPage();firstPage=false;
+      const pW=pdf.internal.pageSize.getWidth(),pH=pdf.internal.pageSize.getHeight();
+      const iW=canvas.width,iH=canvas.height;
+      const ratio=Math.min(pW/iW,pH/iH);
+      pdf.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',0,0,iW*ratio,iH*ratio);
+      prog(75+(si+1)/wb.SheetNames.length*20,`完成「${sheetName}」`);
+    }
+    return[{blob:pdf.output('blob'),name:fls[0].name.replace(/\.xlsx?$/i,'')+'.pdf'}];
+  },
+
+  /* PPT→PDF */
+  async pptToPdf(fls){
+    prog(5,'读取 PPT 文件…');
+    if(!window.JSZip)throw new Error('JSZip 未加载');
+    if(!window.html2canvas)throw new Error('渲染库正在加载，请稍后重试');
+    const buf=await toBuf(fls[0]);
+    let zip;
+    try{zip=await JSZip.loadAsync(buf);}catch{throw new Error('无法读取文件，请确认是 .pptx 格式');}
+
+    // Get slide count
+    const slideFiles=Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n));
+    slideFiles.sort((a,b)=>{
+      const na=parseInt(a.match(/\d+/)[0]),nb=parseInt(b.match(/\d+/)[0]);return na-nb;
+    });
+    if(!slideFiles.length)throw new Error('未找到幻灯片内容，请确认是有效的 .pptx 文件');
+    prog(15,'解析幻灯片…');
+
+    // Parse slide XML for text
+    function extractText(xmlStr){
+      const texts=[];
+      const parser=new DOMParser();
+      const doc=parser.parseFromString(xmlStr,'text/xml');
+      const paras=doc.querySelectorAll('p');
+      paras.forEach(p=>{
+        const runs=[...p.querySelectorAll('r')];
+        const lineText=runs.map(r=>{const t=r.querySelector('t');return t?t.textContent:''}).join('');
+        if(lineText.trim())texts.push({text:lineText.trim(),isTitle:!!p.closest('sp[type="title"],sp[type="ctrTitle"]')});
+      });
+      return texts;
+    }
+
+    const{jsPDF}=window.jspdf;
+    const pdf=new jsPDF({unit:'pt',format:'a4',orientation:'landscape'});
+    let firstPage=true;
+
+    for(let i=0;i<slideFiles.length;i++){
+      const xmlStr=await zip.files[slideFiles[i]].async('string');
+      const texts=extractText(xmlStr);
+      prog(20+i/slideFiles.length*65,`处理第 ${i+1}/${slideFiles.length} 张幻灯片…`);
+
+      // Try to get slide image if exists (some PPTX have thumbnails)
+      const slideNum=i+1;
+      const thumbPath=`ppt/media/image${slideNum}.jpeg`;
+      let imgData=null;
+      if(zip.files[thumbPath]){
+        try{const imgBuf=await zip.files[thumbPath].async('uint8array');
+          const b64=btoa(String.fromCharCode(...imgBuf));
+          imgData=`data:image/jpeg;base64,${b64}`;}catch{}
+      }
+
+      // Create slide HTML
+      const container=document.createElement('div');
+      container.style.cssText='position:fixed;left:-9999px;top:0;width:960px;height:540px;background:#1a1a2e;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px;box-sizing:border-box;overflow:hidden';
+
+      if(imgData){
+        container.style.background='#fff';
+        container.innerHTML=`<img src="${imgData}" style="max-width:100%;max-height:100%;object-fit:contain">`;
+      }else{
+        const titleBlock=texts.find(t=>t.isTitle);
+        const bodyTexts=texts.filter(t=>!t.isTitle);
+        container.innerHTML=`
+          <div style="width:100%;text-align:center">
+            <div style="font-size:32px;font-weight:700;color:#fff;margin-bottom:24px;line-height:1.3;text-shadow:0 2px 8px rgba(0,0,0,.4)">
+              ${titleBlock?titleBlock.text:`幻灯片 ${i+1}`}
+            </div>
+            <div style="font-size:17px;color:rgba(255,255,255,.85);line-height:1.8;text-align:left;max-width:700px;margin:0 auto">
+              ${bodyTexts.map(t=>`<div style="margin-bottom:8px">• ${t.text}</div>`).join('')}
+            </div>
+          </div>
+          <div style="position:absolute;bottom:20px;right:28px;font-size:12px;color:rgba(255,255,255,.4)">${i+1} / ${slideFiles.length}</div>`;
+      }
+
+      document.body.appendChild(container);
+      await new Promise(r=>setTimeout(r,100));
+      const canvas=await html2canvas(container,{scale:1.5,useCORS:true,logging:false,backgroundColor:null,allowTaint:true});
+      document.body.removeChild(container);
+
+      if(!firstPage)pdf.addPage();firstPage=false;
+      const pW=pdf.internal.pageSize.getWidth(),pH=pdf.internal.pageSize.getHeight();
+      pdf.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',0,0,pW,pH);
+    }
+    return[{blob:pdf.output('blob'),name:fls[0].name.replace(/\.pptx?$/i,'')+'.pdf'}];
+  },
+
+  /* 图片压缩 */
+  async compressImg(fls,opts){
+    const q=(opts.q||75)/100;const results=[];
+    for(let i=0;i<fls.length;i++){
+      const url=await toDataUrl(fls[i]);const img=await loadImg(url);
+      const cv=document.createElement('canvas');cv.width=img.naturalWidth||img.width;cv.height=img.naturalHeight||img.height;
+      const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0);
+      results.push({blob:await cvBlob(cv,'image/jpeg',q),name:fls[i].name.replace(/\.[^.]+$/,'')+'_compressed.jpg'});
+      prog((i+1)/fls.length*95,`压缩 ${i+1}/${fls.length}…`);
     }
     if(results.length===1)return results;
     const zip=new JSZip();results.forEach(r=>zip.file(r.name,r.blob));
     return[{blob:await zip.generateAsync({type:'blob'}),name:'compressed.zip'}];
   },
 
-  /* ── Image Format Convert ── */
-  async convImg(fls,opts){
-    const{to,mime}=opts;
-    const q=mime==='image/jpeg'?0.92:undefined;
+  /* HEIC→JPG */
+  async heicToJpg(fls){
+    if(!window.heic2any)throw new Error('HEIC 转换库正在加载，请稍后重试');
     const results=[];
     for(let i=0;i<fls.length;i++){
-      const url=await toDataUrl(fls[i]);
-      const img=await loadImg(url);
-      const cv=document.createElement('canvas');
-      cv.width=img.naturalWidth||img.width;cv.height=img.naturalHeight||img.height;
+      prog((i+1)/fls.length*90,`转换第 ${i+1}/${fls.length} 张…`);
+      try{
+        let blob=await heic2any({blob:fls[i],toType:'image/jpeg',quality:0.92});
+        if(Array.isArray(blob))blob=blob[0];
+        results.push({blob,name:fls[i].name.replace(/\.heic$/i,'')+'.jpg'});
+      }catch(e){throw new Error('HEIC 转换失败，请确认文件格式正确');}
+    }
+    if(results.length===1)return results;
+    const zip=new JSZip();results.forEach(r=>zip.file(r.name,r.blob));
+    return[{blob:await zip.generateAsync({type:'blob'}),name:'heic_to_jpg.zip'}];
+  },
+
+  /* 图片格式转换 */
+  async convImg(fls,opts){
+    const{to,mime}=opts,q=mime==='image/jpeg'?0.92:undefined,results=[];
+    for(let i=0;i<fls.length;i++){
+      const url=await toDataUrl(fls[i]);const img=await loadImg(url);
+      const cv=document.createElement('canvas');cv.width=img.naturalWidth||img.width;cv.height=img.naturalHeight||img.height;
       const ctx=cv.getContext('2d');
       if(mime==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);}
       ctx.drawImage(img,0,0);
-      const blob=await cvBlob(cv,mime,q);
-      const base=fls[i].name.replace(/\.[^.]+$/,'');
-      results.push({blob,name:`${base}.${to}`});
-      prog((i+1)/fls.length*95,`转换第 ${i+1}/${fls.length} 张…`);
+      results.push({blob:await cvBlob(cv,mime,q),name:fls[i].name.replace(/\.[^.]+$/,'')+'.'+to});
+      prog((i+1)/fls.length*95,`转换 ${i+1}/${fls.length}…`);
     }
     if(results.length===1)return results;
     const zip=new JSZip();results.forEach(r=>zip.file(r.name,r.blob));
@@ -973,23 +859,9 @@ const CONV={
   },
 };
 
-// ═══════════════════════
-//  Sheet open/close
-// ═══════════════════════
-function showSheet(){
-  document.getElementById('overlay').classList.add('show');
-  document.body.style.overflow='hidden';
-}
-function closeSheet(){
-  document.getElementById('overlay').classList.remove('show');
-  document.body.style.overflow='';
-}
-function bgClose(e){if(e.target===document.getElementById('overlay'))closeSheet()}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
-
-// ═══════════════════════
-//  Init PDF.js worker
-// ═══════════════════════
+// ════════════════════════════════════════
+//  Init
+// ════════════════════════════════════════
 window.addEventListener('load',()=>{
   if(typeof pdfjsLib!=='undefined'){
     pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
