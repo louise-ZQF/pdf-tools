@@ -512,22 +512,57 @@ function parseRanges(str,total){
 // Render HTML node to multi-page PDF
 async function htmlToPdf(container,pdf,progCb){
   await new Promise(r=>setTimeout(r,200));
-  const canvas=await html2canvas(container,{scale:1.5,useCORS:true,logging:false,backgroundColor:'#ffffff',allowTaint:true});
+  // scale:2 for crisper text; windowWidth fixes layout width
+  const canvas=await html2canvas(container,{
+    scale:2,useCORS:true,logging:false,
+    backgroundColor:'#ffffff',allowTaint:true,
+    windowWidth:container.scrollWidth
+  });
   document.body.removeChild(container);
   const pdfW=pdf.internal.pageSize.getWidth();
   const pdfH=pdf.internal.pageSize.getHeight();
   const imgW=canvas.width,imgH=canvas.height;
   const ratio=pdfW/imgW;
-  const pageImgH=Math.floor(pdfH/ratio);
+  const pageImgH=Math.floor(pdfH/ratio); // canvas-px that fit one PDF page
+
+  // Pixel-row brightness check — returns true if row y is mostly background (white)
+  const pixData=canvas.getContext('2d').getImageData(0,0,imgW,imgH).data;
+  const step=Math.max(1,Math.floor(imgW/60));
+  function isBlankRow(y){
+    if(y<=0||y>=imgH)return true;
+    let blank=0,total=0;
+    for(let x=0;x<imgW;x+=step){
+      const i=(y*imgW+x)*4;
+      if(pixData[i]>235&&pixData[i+1]>235&&pixData[i+2]>235)blank++;
+      total++;
+    }
+    return blank/total>0.93;
+  }
+
+  // Walk up from targetY at most maxLook px to find the nearest blank row
+  function smartCut(targetY,maxLook=120){
+    if(targetY>=imgH)return imgH;
+    for(let dy=0;dy<=maxLook;dy++){
+      if(isBlankRow(targetY-dy))return targetY-dy;
+    }
+    return targetY; // fallback: cut at exact position
+  }
+
   let offsetY=0,pageNum=0;
   while(offsetY<imgH){
     if(pageNum>0)pdf.addPage();
-    const sliceH=Math.min(pageImgH,imgH-offsetY);
+    // Determine where this page ends (smart cut if not last page)
+    let endY=offsetY+pageImgH;
+    if(endY<imgH)endY=smartCut(endY);
+    // Make sure we always advance at least a little (avoid infinite loop)
+    if(endY<=offsetY)endY=offsetY+pageImgH;
+    const sliceH=Math.min(endY-offsetY,imgH-offsetY);
     const pc=document.createElement('canvas');pc.width=imgW;pc.height=sliceH;
     const ctx=pc.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,imgW,sliceH);
     ctx.drawImage(canvas,0,offsetY,imgW,sliceH,0,0,imgW,sliceH);
-    pdf.addImage(pc.toDataURL('image/jpeg',0.92),'JPEG',0,0,pdfW,sliceH*ratio);
-    offsetY+=pageImgH;pageNum++;
+    // Height in PDF units = sliceH * ratio (keeps aspect ratio per slice)
+    pdf.addImage(pc.toDataURL('image/jpeg',0.93),'JPEG',0,0,pdfW,sliceH*ratio);
+    offsetY=endY;pageNum++;
     if(progCb)progCb(Math.min(98,80+offsetY/imgH*18));
   }
 }
@@ -636,15 +671,17 @@ const CONV={
     if(!html.trim())throw new Error('文档内容为空或格式不支持（仅支持 .docx 格式）');
     prog(40,'渲染页面…');
     const container=document.createElement('div');
-    container.style.cssText='position:fixed;left:-9999px;top:0;width:794px;padding:54px 64px;background:#fff;color:#000;font-family:"Helvetica Neue",Arial,"PingFang SC",sans-serif;font-size:14px;line-height:1.8;box-sizing:border-box';
+    container.style.cssText='position:fixed;left:-9999px;top:0;width:794px;padding:60px 72px;background:#fff;color:#000;font-family:"Helvetica Neue",Arial,"PingFang SC",sans-serif;font-size:14px;line-height:1.9;box-sizing:border-box';
     container.innerHTML=`<style>
-      h1,h2,h3,h4,h5,h6{margin:.7em 0 .3em;line-height:1.3;font-weight:700}
+      /* generous spacing so smart-cut can find blank rows between paragraphs */
+      h1,h2,h3,h4,h5,h6{margin:1.1em 0 .5em;line-height:1.3;font-weight:700;page-break-after:avoid}
       h1{font-size:1.8em}h2{font-size:1.5em}h3{font-size:1.2em}
-      p{margin:0 0 .7em}ul,ol{margin:0 0 .7em;padding-left:1.6em}
-      li{margin:.2em 0}table{border-collapse:collapse;width:100%;margin-bottom:.8em}
-      td,th{border:1px solid #ddd;padding:6px 10px}th{background:#f5f5f5;font-weight:600}
-      strong{font-weight:700}em{font-style:italic}img{max-width:100%;height:auto}
-      a{color:#0066cc}hr{border:none;border-top:1px solid #ddd;margin:1em 0}
+      p{margin:0 0 1em}ul,ol{margin:0 0 1em;padding-left:1.6em}
+      li{margin:.3em 0}table{border-collapse:collapse;width:100%;margin-bottom:1.2em}
+      td,th{border:1px solid #ddd;padding:7px 10px;line-height:1.6}th{background:#f5f5f5;font-weight:600}
+      strong{font-weight:700}em{font-style:italic}img{max-width:100%;height:auto;display:block;margin:.8em 0}
+      a{color:#0066cc}hr{border:none;border-top:1px solid #ddd;margin:1.4em 0}
+      blockquote{border-left:3px solid #ddd;margin:1em 0;padding:.4em 1em;color:#555}
     </style>${html}`;
     document.body.appendChild(container);
     prog(60,'生成 PDF…');
@@ -713,13 +750,31 @@ const CONV={
       </style><h3 style="font-family:Arial;font-size:13px;margin-bottom:10px;color:#333">${sheetName}</h3>${htmlStr}`;
       document.body.appendChild(container);
       await new Promise(r=>setTimeout(r,150));
-      const canvas=await html2canvas(container,{scale:1.5,useCORS:true,logging:false,backgroundColor:'#fff'});
+      const canvas=await html2canvas(container,{scale:2,useCORS:true,logging:false,backgroundColor:'#fff',windowWidth:container.scrollWidth});
       document.body.removeChild(container);
       if(!firstPage)pdf.addPage();firstPage=false;
       const pW=pdf.internal.pageSize.getWidth(),pH=pdf.internal.pageSize.getHeight();
       const iW=canvas.width,iH=canvas.height;
-      const ratio=Math.min(pW/iW,pH/iH);
-      pdf.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',0,0,iW*ratio,iH*ratio);
+      const fitRatio=pW/iW; // keep original width, allow vertical pagination
+      const pageImgH=Math.floor(pH/fitRatio);
+      // Smart-cut: find blank rows near page boundaries
+      const pd=canvas.getContext('2d').getImageData(0,0,iW,iH).data;
+      const stp=Math.max(1,Math.floor(iW/60));
+      const isBlank=y=>{if(y<=0||y>=iH)return true;let b=0,t=0;for(let x=0;x<iW;x+=stp){const i=(y*iW+x)*4;if(pd[i]>235&&pd[i+1]>235&&pd[i+2]>235)b++;t++;}return b/t>0.93;};
+      const smartCutXl=(ty,ml=60)=>{if(ty>=iH)return iH;for(let d=0;d<=ml;d++)if(isBlank(ty-d))return ty-d;return ty;};
+      let oy=0,pn=0;
+      while(oy<iH){
+        if(pn>0)pdf.addPage();
+        let ey=oy+pageImgH;
+        if(ey<iH)ey=smartCutXl(ey);
+        if(ey<=oy)ey=oy+pageImgH;
+        const sh=Math.min(ey-oy,iH-oy);
+        const pc=document.createElement('canvas');pc.width=iW;pc.height=sh;
+        const cx=pc.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,iW,sh);
+        cx.drawImage(canvas,0,oy,iW,sh,0,0,iW,sh);
+        pdf.addImage(pc.toDataURL('image/jpeg',0.92),'JPEG',0,0,pW,sh*fitRatio);
+        oy=ey;pn++;
+      }
       prog(75+(si+1)/wb.SheetNames.length*20,`完成「${sheetName}」`);
     }
     return[{blob:pdf.output('blob'),name:fls[0].name.replace(/\.xlsx?$/i,'')+'.pdf'}];
